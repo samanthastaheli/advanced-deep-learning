@@ -1,7 +1,7 @@
 """Train an MLP-based Deep Q-Network (DQN) on the FarmEnv Gymnasium task.
 
 Put this file beside farm_env.py, then run:
-    python dqn_agent.py --episodes 500
+    python dqn_agent.py --days 500
 
 Requires: numpy, gymnasium, and pytorch.
 """
@@ -193,31 +193,31 @@ def epsilon_by_step(step: int, start: float, end: float, decay_steps: int) -> fl
 def train(
     env: gym.Env,
     agent: DQNAgent,
-    episodes: int,
+    days: int,
     *,
     seed: int,
     epsilon_start: float = 1.0,
     epsilon_end: float = 0.05,
     epsilon_decay_steps: int = 30_000,
-    max_steps_per_episode: int = 2_000,
+    max_steps_per_day: int = 2_000,
 ) -> list[float]:
-    episode_returns: list[float] = []
+    day_returns: list[float] = []
     global_step = 0
-    for episode in range(episodes):
-        observation, info = env.reset(seed=seed + episode)
-        episode_return = 0.0
+    for day in range(days):
+        observation, info = env.reset(seed=seed + day)
+        day_return = 0.0
         final_gold = info.get("gold", float("nan"))
 
-        for step_index in range(max_steps_per_episode):
+        for step_index in range(max_steps_per_day):
             epsilon = epsilon_by_step(global_step, epsilon_start, epsilon_end, epsilon_decay_steps)
             action = agent.act(observation, epsilon)
             next_observation, reward, terminated, truncated, info = env.step(action)
-            # Treat the defensive step cap as an episode boundary too.
-            done = terminated or truncated or step_index == max_steps_per_episode - 1
+            # Treat the defensive step cap as an day boundary too.
+            done = terminated or truncated or step_index == max_steps_per_day - 1
             agent.remember(observation, action, reward, next_observation, done)
             loss = agent.learn()
             observation = next_observation
-            episode_return += float(reward)
+            day_return += float(reward)
             global_step += 1
             final_gold = info.get("gold", final_gold)
 
@@ -225,49 +225,49 @@ def train(
                 break
         else:
             # Guard against a policy that never ends the day or season.
-            print(f"Episode {episode + 1}: reached {max_steps_per_episode} steps; ending episode.")
+            print(f"Day {day + 1}: reached {max_steps_per_day} steps; ending day.")
 
-        episode_returns.append(episode_return)
-        recent = np.mean(episode_returns[-20:])
+        day_returns.append(day_return)
+        recent = np.mean(day_returns[-20:])
         loss_text = "n/a" if loss is None else f"{loss:.4f}"
         print(
-            f"Episode {episode + 1:4d}/{episodes} | "
-            f"return {episode_return:7.3f} | gold {final_gold:6.1f} | "
+            f"Day {day + 1:4d}/{days} | "
+            f"return {day_return:7.3f} | gold {final_gold:6.1f} | "
             f"epsilon {epsilon:.3f} | recent mean {recent:7.3f} | loss {loss_text}"
         )
-    return episode_returns
+    return day_returns
 
 
 def evaluate(
     env: gym.Env,
     agent: DQNAgent,
-    episodes: int = 20,
+    days: int = 20,
     seed: int = 10_000,
-    max_steps_per_episode: int = 2_000,
+    max_steps_per_day: int = 2_000,
 ) -> tuple[float, float]:
     golds: list[float] = []
     returns: list[float] = []
-    for episode in range(episodes):
-        observation, info = env.reset(seed=seed + episode)
-        episode_return = 0.0
-        for _ in range(max_steps_per_episode):
+    for day in range(days):
+        observation, info = env.reset(seed=seed + day)
+        day_return = 0.0
+        for _ in range(max_steps_per_day):
             action = agent.act(observation, epsilon=0.0)
             observation, reward, terminated, truncated, info = env.step(action)
-            episode_return += float(reward)
+            day_return += float(reward)
             if terminated or truncated:
                 break
         golds.append(float(info["gold"]))
-        returns.append(episode_return)
-    print(f"Evaluation over {episodes} episodes: final gold {np.mean(golds):.1f} ± {np.std(golds):.1f}")
-    print(f"Evaluation mean episode return: {np.mean(returns):.3f} ± {np.std(returns):.3f}")
+        returns.append(day_return)
+    print(f"Evaluation over {days} days: final gold {np.mean(golds):.1f} ± {np.std(golds):.1f}")
+    print(f"Evaluation mean day return: {np.mean(returns):.3f} ± {np.std(returns):.3f}")
     return float(np.mean(golds)), float(np.mean(returns))
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--episodes", type=int, default=500)
+    parser.add_argument("--days", type=int, default=28)
     parser.add_argument("--seed", type=int, default=0)
-    parser.add_argument("--eval-episodes", type=int, default=20)
+    parser.add_argument("--eval-days", type=int, default=20)
     parser.add_argument("--save", type=Path, default=Path("dqn_mlp_farm.pt"))
     parser.add_argument("--device", type=str, default=None, help="For example: cpu or cuda")
     args = parser.parse_args()
@@ -277,8 +277,8 @@ def main() -> None:
     torch.manual_seed(args.seed)
     env = FarmEnv()
     agent = DQNAgent(env.observation_space, env.action_space.n, seed=args.seed, device=args.device)
-    train(env, agent, args.episodes, seed=args.seed)
-    evaluate(env, agent, episodes=args.eval_episodes, seed=args.seed + 100_000)
+    train(env, agent, args.days, seed=args.seed)
+    evaluate(env, agent, days=args.eval_days, seed=args.seed + 100_000)
     agent.save(args.save)
     print(f"Saved DQN checkpoint to {args.save}")
     env.close()

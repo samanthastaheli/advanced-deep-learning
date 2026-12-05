@@ -142,8 +142,10 @@ class FarmEnv(gym.Env):
             row = ""
             for y in range(self.size):
                 if [x, y] == self.pos:
-                    row += "@"
+                    # Agent position represented by @
+                    row += "\033[95m@\033[0m"
                 elif self.blocked[x, y]:
+                    # Obstacle (rock, log, etc.) represented by #
                     row += "#"
                 elif self.crop[x, y] >= 0:
                     i = self.crop[x, y]
