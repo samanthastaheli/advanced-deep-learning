@@ -12,7 +12,7 @@ import random
 from collections import deque
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, TextIO
 
 import gymnasium as gym
 import numpy as np
@@ -145,6 +145,9 @@ class DQNAgent:
         )
 
     def learn(self) -> float | None:
+        """
+        Waits at least 1000 stored transitions before sampling a batch of 64 samples.
+        """
         self.steps += 1
         if len(self.replay) < max(self.learning_starts, self.batch_size):
             return None
@@ -196,6 +199,7 @@ def train(
     days: int,
     *,
     seed: int,
+    log_file: TextIO | None = None,
     epsilon_start: float = 1.0,
     epsilon_end: float = 0.05,
     epsilon_decay_steps: int = 30_000,
@@ -230,11 +234,14 @@ def train(
         day_returns.append(day_return)
         recent = np.mean(day_returns[-20:])
         loss_text = "n/a" if loss is None else f"{loss:.4f}"
-        print(
+        message = (
             f"Day {day + 1:4d}/{days} | "
             f"return {day_return:7.3f} | gold {final_gold:6.1f} | "
             f"epsilon {epsilon:.3f} | recent mean {recent:7.3f} | loss {loss_text}"
         )
+        print(message)
+        if log_file is not None:
+            print(message, file=log_file, flush=True)
     return day_returns
 
 
@@ -244,6 +251,7 @@ def evaluate(
     days: int = 20,
     seed: int = 10_000,
     max_steps_per_day: int = 2_000,
+    log_file: TextIO | None = None,
 ) -> tuple[float, float]:
     golds: list[float] = []
     returns: list[float] = []
@@ -258,8 +266,14 @@ def evaluate(
                 break
         golds.append(float(info["gold"]))
         returns.append(day_return)
-    print(f"Evaluation over {days} days: final gold {np.mean(golds):.1f} ± {np.std(golds):.1f}")
-    print(f"Evaluation mean day return: {np.mean(returns):.3f} ± {np.std(returns):.3f}")
+    messages = [
+        f"Evaluation over {days} days: final gold {np.mean(golds):.1f} ± {np.std(golds):.1f}",
+        f"Evaluation mean day return: {np.mean(returns):.3f} ± {np.std(returns):.3f}",
+    ]
+    for message in messages:
+        print(message)
+        if log_file is not None:
+            print(message, file=log_file, flush=True)
     return float(np.mean(golds)), float(np.mean(returns))
 
 
@@ -269,6 +283,12 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--eval-days", type=int, default=20)
     parser.add_argument("--save", type=Path, default=Path("dqn_mlp_farm.pt"))
+    parser.add_argument(
+        "--log",
+        type=Path,
+        default=Path("farm_training_log.txt"),
+        help="Text file for this run's training and evaluation results",
+    )
     parser.add_argument("--device", type=str, default=None, help="For example: cpu or cuda")
     args = parser.parse_args()
 
@@ -277,10 +297,26 @@ def main() -> None:
     torch.manual_seed(args.seed)
     env = FarmEnv()
     agent = DQNAgent(env.observation_space, env.action_space.n, seed=args.seed, device=args.device)
-    train(env, agent, args.days, seed=args.seed)
-    evaluate(env, agent, days=args.eval_days, seed=args.seed + 100_000)
-    agent.save(args.save)
-    print(f"Saved DQN checkpoint to {args.save}")
+    with args.log.open("w", encoding="utf-8") as log_file:
+        print("Farm DQN training results", file=log_file)
+        print(f"Training episodes: {args.days}", file=log_file)
+        print(f"Evaluation episodes: {args.eval_days}", file=log_file)
+        print(f"Seed: {args.seed}", file=log_file)
+        print(f"Device: {agent.device}", file=log_file)
+        print("", file=log_file)
+        train(env, agent, args.days, seed=args.seed, log_file=log_file)
+        evaluate(
+            env,
+            agent,
+            days=args.eval_days,
+            seed=args.seed + 100_000,
+            log_file=log_file,
+        )
+        agent.save(args.save)
+        message = f"Saved DQN checkpoint to {args.save}"
+        print(message)
+        print(message, file=log_file, flush=True)
+    print(f"Results log written to {args.log}")
     env.close()
 
 
