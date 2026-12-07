@@ -286,7 +286,7 @@ def main() -> None:
     parser.add_argument(
         "--log",
         type=Path,
-        default=Path("farm_training_log_dqn.txt"),
+        default=Path("logs/farm_training_log_dqn.txt"),
         help="Text file for this run's training and evaluation results",
     )
     parser.add_argument("--device", type=str, default=None, help="For example: cpu or cuda")
