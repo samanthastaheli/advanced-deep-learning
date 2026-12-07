@@ -1,0 +1,34 @@
+Farm CNN-DQN training results
+Training episodes: 25
+Evaluation episodes: 20
+Seed: 0
+Device: cpu
+
+Day    1/25 | return  -1.930 | gold   35.0 | epsilon 0.992 | recent mean  -1.930 | loss n/a
+Day    2/25 | return  -2.860 | gold    1.0 | epsilon 0.981 | recent mean  -2.395 | loss n/a
+Day    3/25 | return  -1.390 | gold   51.0 | epsilon 0.973 | recent mean  -2.060 | loss n/a
+Day    4/25 | return  -1.420 | gold   59.0 | epsilon 0.967 | recent mean  -1.900 | loss 0.0001
+Day    5/25 | return  -1.780 | gold    1.0 | epsilon 0.960 | recent mean  -1.876 | loss 0.0000
+Day    6/25 | return  -2.170 | gold    2.0 | epsilon 0.953 | recent mean  -1.925 | loss 0.0000
+Day    7/25 | return  -2.150 | gold    0.0 | epsilon 0.945 | recent mean  -1.957 | loss 0.0000
+Day    8/25 | return  -2.080 | gold    9.0 | epsilon 0.936 | recent mean  -1.972 | loss 0.0000
+Day    9/25 | return  -2.160 | gold    2.0 | epsilon 0.928 | recent mean  -1.993 | loss 0.0000
+Day   10/25 | return  -2.470 | gold    2.0 | epsilon 0.918 | recent mean  -2.041 | loss 0.0000
+Day   11/25 | return  -2.390 | gold    1.0 | epsilon 0.909 | recent mean  -2.073 | loss 0.0000
+Day   12/25 | return  -2.360 | gold    1.0 | epsilon 0.900 | recent mean  -2.097 | loss 0.0000
+Day   13/25 | return  -2.220 | gold    0.0 | epsilon 0.891 | recent mean  -2.106 | loss 0.0000
+Day   14/25 | return  -2.330 | gold    1.0 | epsilon 0.882 | recent mean  -2.122 | loss 0.0000
+Day   15/25 | return  -2.030 | gold    6.0 | epsilon 0.874 | recent mean  -2.116 | loss 0.0000
+Day   16/25 | return  -1.810 | gold    9.0 | epsilon 0.867 | recent mean  -2.097 | loss 0.0001
+Day   17/25 | return  -2.040 | gold    6.0 | epsilon 0.858 | recent mean  -2.094 | loss 0.0000
+Day   18/25 | return  -1.880 | gold    1.0 | epsilon 0.852 | recent mean  -2.082 | loss 0.0003
+Day   19/25 | return  -2.130 | gold    1.0 | epsilon 0.844 | recent mean  -2.084 | loss 0.0000
+Day   20/25 | return  -1.690 | gold   18.0 | epsilon 0.837 | recent mean  -2.064 | loss 0.0000
+Day   21/25 | return  -0.910 | gold   76.0 | epsilon 0.831 | recent mean  -2.013 | loss 0.0001
+Day   22/25 | return  -1.810 | gold   11.0 | epsilon 0.824 | recent mean  -1.961 | loss 0.0001
+Day   23/25 | return  -2.660 | gold    1.0 | epsilon 0.813 | recent mean  -2.024 | loss 0.0000
+Day   24/25 | return  -1.810 | gold    1.0 | epsilon 0.807 | recent mean  -2.044 | loss 0.0000
+Day   25/25 | return  -1.700 | gold   17.0 | epsilon 0.801 | recent mean  -2.040 | loss 0.0000
+Evaluation over 20 days: final gold 100.0 ± 0.0
+Evaluation mean day return: -6.962 ± 9.488
+Saved DQN checkpoint to models\dqn_cnn_farm.pt

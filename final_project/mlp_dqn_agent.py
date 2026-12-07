@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import random
+from datetime import datetime
 from collections import deque
 from dataclasses import dataclass
 from pathlib import Path
@@ -289,11 +290,12 @@ def main() -> None:
         default=None,
         help="Text file for this run's training and evaluation results",
     )
-    if args.log is None:
-            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-            args.log = Path(f"logs\mlp_dqn_farm_training_log_{timestamp}.txt")
     parser.add_argument("--device", type=str, default=None, help="For example: cpu or cuda")
     args = parser.parse_args()
+
+    if args.log is None:
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        args.log = Path(f"logs\mlp_dqn_farm_training_log_{timestamp}.txt")
 
     random.seed(args.seed)
     np.random.seed(args.seed)
