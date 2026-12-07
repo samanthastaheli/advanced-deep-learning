@@ -1,7 +1,7 @@
-"""Train an MLP-based Deep Q-Network (DQN) on the FarmEnv Gymnasium task.
+"""Train a CNN-based Deep Q-Network (DQN) on the FarmEnv Gymnasium task.
 
 Put this file beside farm_env.py, then run:
-    python dqn_agent.py --days 500
+    python cnn_dqn_agent.py --days 500
 
 Requires: numpy, gymnasium, and pytorch.
 """
@@ -61,15 +61,21 @@ class ReplayBuffer:
         return len(self.data)
 
 
-class MLPQNetwork(nn.Module):
-    """An MLP that maps the flattened farm grid and state vector to action values."""
+class CNNQNetwork(nn.Module):
+    """Use convolutions for the farm grid and dense layers for state/action values."""
 
     def __init__(self, grid_shape: tuple[int, ...], vec_size: int, n_actions: int):
         super().__init__()
-        input_size = int(np.prod(grid_shape)) + vec_size
-        self.layers = nn.Sequential(
-            nn.Flatten(),
-            nn.Linear(input_size, 256),
+        channels, height, width = grid_shape
+        self.conv = nn.Sequential(
+            nn.Conv2d(channels, 32, kernel_size=3, padding=1),
+            nn.ReLU(),
+            nn.Conv2d(32, 32, kernel_size=3, padding=1),
+            nn.ReLU(),
+        )
+        conv_output_size = 32 * height * width
+        self.head = nn.Sequential(
+            nn.Linear(conv_output_size + vec_size, 256),
             nn.ReLU(),
             nn.Linear(256, 256),
             nn.ReLU(),
@@ -77,11 +83,12 @@ class MLPQNetwork(nn.Module):
         )
 
     def forward(self, grid: torch.Tensor, vec: torch.Tensor) -> torch.Tensor:
-        return self.layers(torch.cat((grid.flatten(start_dim=1), vec), dim=1))
+        grid_features = self.conv(grid).flatten(start_dim=1)
+        return self.head(torch.cat((grid_features, vec), dim=1))
 
 
-class DQNAgent:
-    """DQN learner with an online network, target network, and replay buffer."""
+class CNNDQNAgent:
+    """CNN-DQN learner with online/target networks and a replay buffer."""
 
     def __init__(
         self,
@@ -109,8 +116,8 @@ class DQNAgent:
         grid_shape = tuple(observation_space["grid"].shape)
         vec_size = int(observation_space["vec"].shape[0])
         torch.manual_seed(seed)
-        self.online = MLPQNetwork(grid_shape, vec_size, n_actions).to(self.device)
-        self.target = MLPQNetwork(grid_shape, vec_size, n_actions).to(self.device)
+        self.online = CNNQNetwork(grid_shape, vec_size, n_actions).to(self.device)
+        self.target = CNNQNetwork(grid_shape, vec_size, n_actions).to(self.device)
         self.target.load_state_dict(self.online.state_dict())
         self.target.eval()
         self.optimizer = torch.optim.Adam(self.online.parameters(), lr=learning_rate)
@@ -176,6 +183,7 @@ class DQNAgent:
                 "model_state_dict": self.online.state_dict(),
                 "n_actions": self.n_actions,
                 "steps": self.steps,
+                "architecture": "cnn",
             },
             path,
         )
@@ -195,7 +203,7 @@ def epsilon_by_step(step: int, start: float, end: float, decay_steps: int) -> fl
 
 def train(
     env: gym.Env,
-    agent: DQNAgent,
+    agent: CNNDQNAgent,
     days: int,
     *,
     seed: int,
@@ -247,7 +255,7 @@ def train(
 
 def evaluate(
     env: gym.Env,
-    agent: DQNAgent,
+    agent: CNNDQNAgent,
     days: int = 20,
     seed: int = 10_000,
     max_steps_per_day: int = 2_000,
@@ -282,13 +290,16 @@ def main() -> None:
     parser.add_argument("--days", type=int, default=28)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--eval-days", type=int, default=20)
-    parser.add_argument("--save", type=Path, default=Path("dqn_mlp_farm.pt"))
+    parser.add_argument("--save", type=Path, default=Path("models/dqn_cnn_farm.pt"))
     parser.add_argument(
         "--log",
         type=Path,
-        default=Path("logs/farm_training_log_dqn.txt"),
+        default=None,
         help="Text file for this run's training and evaluation results",
     )
+    if args.log is None:
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        args.log = Path(f"logs\cnn_dqn_farm_training_log_{timestamp}.txt")
     parser.add_argument("--device", type=str, default=None, help="For example: cpu or cuda")
     args = parser.parse_args()
 
@@ -296,9 +307,9 @@ def main() -> None:
     np.random.seed(args.seed)
     torch.manual_seed(args.seed)
     env = FarmEnv()
-    agent = DQNAgent(env.observation_space, env.action_space.n, seed=args.seed, device=args.device)
+    agent = CNNDQNAgent(env.observation_space, env.action_space.n, seed=args.seed, device=args.device)
     with args.log.open("w", encoding="utf-8") as log_file:
-        print("Farm DQN training results", file=log_file)
+        print("Farm CNN-DQN training results", file=log_file)
         print(f"Training episodes: {args.days}", file=log_file)
         print(f"Evaluation episodes: {args.eval_days}", file=log_file)
         print(f"Seed: {args.seed}", file=log_file)

@@ -282,13 +282,16 @@ def main() -> None:
     parser.add_argument("--days", type=int, default=28)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--eval-days", type=int, default=20)
-    parser.add_argument("--save", type=Path, default=Path("dqn_mlp_farm.pt"))
+    parser.add_argument("--save", type=Path, default=Path("models/dqn_mlp_farm.pt"))
     parser.add_argument(
         "--log",
         type=Path,
-        default=Path("logs/farm_training_log_mlp_dqn.txt"),
+        default=None,
         help="Text file for this run's training and evaluation results",
     )
+    if args.log is None:
+            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            args.log = Path(f"logs\mlp_dqn_farm_training_log_{timestamp}.txt")
     parser.add_argument("--device", type=str, default=None, help="For example: cpu or cuda")
     args = parser.parse_args()
 

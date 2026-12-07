@@ -1,0 +1,34 @@
+Farm MLP-PPO training results
+Training episodes: 25
+Evaluation episodes: 20
+Seed: 0
+Device: cpu
+
+Episode    1/25 | return  -2.270 | gold    1.0 | recent mean  -2.270 | policy loss -0.0045 | value loss 0.0060 | entropy 2.2919
+Episode    2/25 | return  -2.070 | gold    1.0 | recent mean  -2.170 | policy loss -0.0134 | value loss 0.0072 | entropy 2.2971
+Episode    3/25 | return  -2.000 | gold    0.0 | recent mean  -2.113 | policy loss -0.0226 | value loss 0.0157 | entropy 2.2953
+Episode    4/25 | return  -1.850 | gold    1.0 | recent mean  -2.047 | policy loss -0.0250 | value loss 0.0089 | entropy 2.2876
+Episode    5/25 | return  -0.960 | gold   92.0 | recent mean  -1.830 | policy loss -0.0322 | value loss 0.0072 | entropy 2.2873
+Episode    6/25 | return  -2.660 | gold    1.0 | recent mean  -1.968 | policy loss -0.0188 | value loss 0.0064 | entropy 2.2804
+Episode    7/25 | return  -1.790 | gold    1.0 | recent mean  -1.943 | policy loss -0.0187 | value loss 0.0083 | entropy 2.2769
+Episode    8/25 | return  -1.660 | gold   18.0 | recent mean  -1.907 | policy loss 0.0038 | value loss 0.0037 | entropy 2.2912
+Episode    9/25 | return  -1.790 | gold   11.0 | recent mean  -1.894 | policy loss -0.0122 | value loss 0.0042 | entropy 2.2814
+Episode   10/25 | return  -1.960 | gold    9.0 | recent mean  -1.901 | policy loss -0.0148 | value loss 0.0085 | entropy 2.2600
+Episode   11/25 | return  -1.990 | gold    1.0 | recent mean  -1.909 | policy loss -0.0140 | value loss 0.0063 | entropy 2.2706
+Episode   12/25 | return  -1.410 | gold   34.0 | recent mean  -1.867 | policy loss -0.0233 | value loss 0.0059 | entropy 2.2449
+Episode   13/25 | return  -1.470 | gold   35.0 | recent mean  -1.837 | policy loss -0.0182 | value loss 0.0044 | entropy 2.2188
+Episode   14/25 | return  -0.930 | gold   84.0 | recent mean  -1.772 | policy loss -0.0811 | value loss 0.0045 | entropy 2.2069
+Episode   15/25 | return  -1.160 | gold   50.0 | recent mean  -1.731 | policy loss 0.0132 | value loss 0.0102 | entropy 2.2206
+Episode   16/25 | return  -0.610 | gold   92.0 | recent mean  -1.661 | policy loss -0.0172 | value loss 0.0095 | entropy 2.1949
+Episode   17/25 | return  -0.650 | gold   92.0 | recent mean  -1.602 | policy loss -0.0166 | value loss 0.0009 | entropy 2.2139
+Episode   18/25 | return  -1.230 | gold   42.0 | recent mean  -1.581 | policy loss -0.0402 | value loss 0.0092 | entropy 2.1327
+Episode   19/25 | return  -0.680 | gold   76.0 | recent mean  -1.534 | policy loss -0.0054 | value loss 0.0021 | entropy 2.1058
+Episode   20/25 | return  -0.460 | gold   92.0 | recent mean  -1.480 | policy loss 0.0087 | value loss 0.0023 | entropy 2.0588
+Episode   21/25 | return  -0.740 | gold   67.0 | recent mean  -1.403 | policy loss -0.0229 | value loss 0.0060 | entropy 2.0400
+Episode   22/25 | return  -0.720 | gold   75.0 | recent mean  -1.336 | policy loss 0.0195 | value loss 0.0077 | entropy 2.0477
+Episode   23/25 | return  -0.900 | gold   59.0 | recent mean  -1.281 | policy loss -0.0034 | value loss 0.0046 | entropy 2.1291
+Episode   24/25 | return  -0.610 | gold  100.0 | recent mean  -1.219 | policy loss -0.0068 | value loss 0.0025 | entropy 2.0680
+Episode   25/25 | return  -0.420 | gold  100.0 | recent mean  -1.192 | policy loss -0.0264 | value loss 0.0059 | entropy 2.0522
+Evaluation over 20 episodes: final gold 100.0 ± 0.0
+Evaluation mean episode return: -7.989 ± 9.784
+Saved MLP-PPO checkpoint to mlp_ppo_farm.pt
