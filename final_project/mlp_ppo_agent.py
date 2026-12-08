@@ -129,7 +129,7 @@ class MLPPPOAgent:
         values = torch.as_tensor([s.value for s in rollout], dtype=torch.float32, device=self.device)
         next_values = torch.as_tensor([s.next_value for s in rollout], dtype=torch.float32, device=self.device)
         dones = torch.as_tensor([s.done for s in rollout], dtype=torch.float32, device=self.device)
-
+        
         deltas = rewards + self.gamma * next_values * (1.0 - dones) - values
         advantages = torch.zeros_like(deltas)
         gae = torch.zeros((), dtype=torch.float32, device=self.device)
@@ -209,8 +209,10 @@ def train(
         final_gold = float(info.get("gold", float("nan")))
         rollout: list[Step] = []
 
+        action_list = []
         for step_index in range(max_steps_per_episode):
             action, log_prob, value = agent.act(observation)
+            action_list.append(action)
             next_observation, reward, terminated, truncated, info = env.step(action)
             done = terminated or truncated or step_index == max_steps_per_episode - 1
             next_value = 0.0 if done else agent.estimate_value(next_observation)
@@ -232,6 +234,21 @@ def train(
             if done:
                 break
 
+        # calculate sums for actions
+        # print(action_list)
+        action_counts = {}
+        move_counts = action_list.count(0)
+        move_counts += action_list.count(1)
+        move_counts += action_list.count(2)
+        move_counts += action_list.count(3)
+        action_counts["move"] = move_counts
+        action_counts["till"] = action_list.count(4)
+        action_counts["plant_radish"] = action_list.count(5)
+        action_counts["plant_pumpkin"] = action_list.count(6)
+        action_counts["water"] = action_list.count(7)
+        action_counts["harvest"] = action_list.count(8)
+        action_counts["sleep"] = action_list.count(9)
+            
         metrics = agent.update(rollout)
         episode_returns.append(episode_return)
         recent_mean = float(np.mean(episode_returns[-20:]))
@@ -239,7 +256,8 @@ def train(
             f"Episode {episode + 1:4d}/{episodes} | return {episode_return:7.3f} | "
             f"gold {final_gold:6.1f} | recent mean {recent_mean:7.3f} | "
             f"policy loss {metrics['policy_loss']:.4f} | "
-            f"value loss {metrics['value_loss']:.4f} | entropy {metrics['entropy']:.4f}"
+            f"value loss {metrics['value_loss']:.4f} | entropy {metrics['entropy']:.4f} | "
+            f"Actions: {action_counts}"
         )
         print(message)
         if log_file is not None:

@@ -1,0 +1,34 @@
+Farm MLP-PPO training results
+Training episodes: 25
+Evaluation episodes: 20
+Seed: 0
+Device: cpu
+
+Episode    1/25 | return  -2.270 | gold    1.0 | recent mean  -2.270 | policy loss -0.0045 | value loss 0.0060 | entropy 2.2919 | Actions: {'move': 96, 'till': 35, 'plant_radish': 26, 'plant_pumpkin': 28, 'water': 30, 'harvest': 23, 'sleep': 28}
+Episode    2/25 | return  -2.070 | gold    1.0 | recent mean  -2.170 | policy loss -0.0134 | value loss 0.0072 | entropy 2.2971 | Actions: {'move': 117, 'till': 25, 'plant_radish': 32, 'plant_pumpkin': 20, 'water': 18, 'harvest': 27, 'sleep': 28}
+Episode    3/25 | return  -2.000 | gold    0.0 | recent mean  -2.113 | policy loss -0.0226 | value loss 0.0157 | entropy 2.2953 | Actions: {'move': 66, 'till': 17, 'plant_radish': 22, 'plant_pumpkin': 23, 'water': 23, 'harvest': 20, 'sleep': 28}
+Episode    4/25 | return  -1.850 | gold    1.0 | recent mean  -2.047 | policy loss -0.0250 | value loss 0.0089 | entropy 2.2876 | Actions: {'move': 84, 'till': 20, 'plant_radish': 10, 'plant_pumpkin': 12, 'water': 25, 'harvest': 23, 'sleep': 28}
+Episode    5/25 | return  -0.960 | gold   92.0 | recent mean  -1.830 | policy loss -0.0322 | value loss 0.0072 | entropy 2.2873 | Actions: {'move': 80, 'till': 17, 'plant_radish': 25, 'plant_pumpkin': 17, 'water': 20, 'harvest': 16, 'sleep': 28}
+Episode    6/25 | return  -2.660 | gold    1.0 | recent mean  -1.968 | policy loss -0.0188 | value loss 0.0064 | entropy 2.2804 | Actions: {'move': 137, 'till': 25, 'plant_radish': 38, 'plant_pumpkin': 20, 'water': 29, 'harvest': 32, 'sleep': 28}
+Episode    7/25 | return  -1.790 | gold    1.0 | recent mean  -1.943 | policy loss -0.0187 | value loss 0.0083 | entropy 2.2769 | Actions: {'move': 66, 'till': 18, 'plant_radish': 17, 'plant_pumpkin': 16, 'water': 21, 'harvest': 23, 'sleep': 28}
+Episode    8/25 | return  -1.660 | gold   18.0 | recent mean  -1.907 | policy loss 0.0038 | value loss 0.0037 | entropy 2.2912 | Actions: {'move': 83, 'till': 20, 'plant_radish': 16, 'plant_pumpkin': 14, 'water': 18, 'harvest': 20, 'sleep': 28}
+Episode    9/25 | return  -1.790 | gold   11.0 | recent mean  -1.894 | policy loss -0.0122 | value loss 0.0042 | entropy 2.2814 | Actions: {'move': 115, 'till': 22, 'plant_radish': 29, 'plant_pumpkin': 18, 'water': 16, 'harvest': 21, 'sleep': 28}
+Episode   10/25 | return  -1.960 | gold    9.0 | recent mean  -1.901 | policy loss -0.0148 | value loss 0.0085 | entropy 2.2600 | Actions: {'move': 114, 'till': 16, 'plant_radish': 26, 'plant_pumpkin': 20, 'water': 20, 'harvest': 23, 'sleep': 28}
+Episode   11/25 | return  -1.990 | gold    1.0 | recent mean  -1.909 | policy loss -0.0140 | value loss 0.0063 | entropy 2.2706 | Actions: {'move': 110, 'till': 14, 'plant_radish': 26, 'plant_pumpkin': 16, 'water': 28, 'harvest': 24, 'sleep': 28}
+Episode   12/25 | return  -1.410 | gold   34.0 | recent mean  -1.867 | policy loss -0.0233 | value loss 0.0059 | entropy 2.2449 | Actions: {'move': 96, 'till': 8, 'plant_radish': 17, 'plant_pumpkin': 14, 'water': 27, 'harvest': 10, 'sleep': 28}
+Episode   13/25 | return  -1.470 | gold   35.0 | recent mean  -1.837 | policy loss -0.0182 | value loss 0.0044 | entropy 2.2188 | Actions: {'move': 133, 'till': 16, 'plant_radish': 26, 'plant_pumpkin': 7, 'water': 27, 'harvest': 6, 'sleep': 28}
+Episode   14/25 | return  -0.930 | gold   84.0 | recent mean  -1.772 | policy loss -0.0811 | value loss 0.0045 | entropy 2.2069 | Actions: {'move': 118, 'till': 9, 'plant_radish': 20, 'plant_pumpkin': 2, 'water': 15, 'harvest': 16, 'sleep': 28}
+Episode   15/25 | return  -1.160 | gold   50.0 | recent mean  -1.731 | policy loss 0.0132 | value loss 0.0102 | entropy 2.2206 | Actions: {'move': 67, 'till': 7, 'plant_radish': 16, 'plant_pumpkin': 10, 'water': 15, 'harvest': 8, 'sleep': 28}
+Episode   16/25 | return  -0.610 | gold   92.0 | recent mean  -1.661 | policy loss -0.0172 | value loss 0.0095 | entropy 2.1949 | Actions: {'move': 65, 'till': 5, 'plant_radish': 8, 'plant_pumpkin': 2, 'water': 10, 'harvest': 7, 'sleep': 28}
+Episode   17/25 | return  -0.650 | gold   92.0 | recent mean  -1.602 | policy loss -0.0166 | value loss 0.0009 | entropy 2.2139 | Actions: {'move': 87, 'till': 9, 'plant_radish': 15, 'plant_pumpkin': 2, 'water': 18, 'harvest': 15, 'sleep': 28}
+Episode   18/25 | return  -1.230 | gold   42.0 | recent mean  -1.581 | policy loss -0.0402 | value loss 0.0092 | entropy 2.1327 | Actions: {'move': 78, 'till': 6, 'plant_radish': 11, 'plant_pumpkin': 11, 'water': 17, 'harvest': 12, 'sleep': 28}
+Episode   19/25 | return  -0.680 | gold   76.0 | recent mean  -1.534 | policy loss -0.0054 | value loss 0.0021 | entropy 2.1058 | Actions: {'move': 97, 'till': 10, 'plant_radish': 12, 'plant_pumpkin': 3, 'water': 6, 'harvest': 9, 'sleep': 28}
+Episode   20/25 | return  -0.460 | gold   92.0 | recent mean  -1.480 | policy loss 0.0087 | value loss 0.0023 | entropy 2.0588 | Actions: {'move': 88, 'till': 4, 'plant_radish': 9, 'plant_pumpkin': 4, 'water': 6, 'harvest': 5, 'sleep': 28}
+Episode   21/25 | return  -0.740 | gold   67.0 | recent mean  -1.403 | policy loss -0.0229 | value loss 0.0060 | entropy 2.0400 | Actions: {'move': 77, 'till': 6, 'plant_radish': 9, 'plant_pumpkin': 2, 'water': 6, 'harvest': 4, 'sleep': 28}
+Episode   22/25 | return  -0.720 | gold   75.0 | recent mean  -1.336 | policy loss 0.0195 | value loss 0.0077 | entropy 2.0477 | Actions: {'move': 90, 'till': 2, 'plant_radish': 2, 'plant_pumpkin': 2, 'water': 7, 'harvest': 12, 'sleep': 28}
+Episode   23/25 | return  -0.900 | gold   59.0 | recent mean  -1.281 | policy loss -0.0034 | value loss 0.0046 | entropy 2.1291 | Actions: {'move': 94, 'till': 13, 'plant_radish': 5, 'plant_pumpkin': 9, 'water': 13, 'harvest': 6, 'sleep': 28}
+Episode   24/25 | return  -0.610 | gold  100.0 | recent mean  -1.219 | policy loss -0.0068 | value loss 0.0025 | entropy 2.0680 | Actions: {'move': 93, 'till': 2, 'plant_radish': 8, 'plant_pumpkin': 1, 'water': 10, 'harvest': 9, 'sleep': 28}
+Episode   25/25 | return  -0.420 | gold  100.0 | recent mean  -1.192 | policy loss -0.0264 | value loss 0.0059 | entropy 2.0522 | Actions: {'move': 57, 'till': 3, 'plant_radish': 2, 'plant_pumpkin': 1, 'water': 5, 'harvest': 7, 'sleep': 28}
+Evaluation over 20 episodes: final gold 100.0 ± 0.0
+Evaluation mean episode return: -7.989 ± 9.784
+Saved MLP-PPO checkpoint to models\mlp_ppo_farm.pt
