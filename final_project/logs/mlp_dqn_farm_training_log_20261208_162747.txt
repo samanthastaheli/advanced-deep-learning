@@ -1,0 +1,37 @@
+Farm DQN training results
+Training episodes: 28
+Evaluation episodes: 20
+Seed: 0
+Device: cpu
+
+Day    1/28 | return  -1.720 | gold   35.0 | epsilon 0.993 | recent mean  -1.720 | loss n/a
+Day    2/28 | return  -2.560 | gold   13.0 | epsilon 0.981 | recent mean  -2.140 | loss n/a
+Day    3/28 | return  -1.280 | gold   51.0 | epsilon 0.974 | recent mean  -1.853 | loss n/a
+Day    4/28 | return  -0.890 | gold   67.0 | epsilon 0.969 | recent mean  -1.612 | loss n/a
+Day    5/28 | return  -1.630 | gold    1.0 | epsilon 0.963 | recent mean  -1.616 | loss 0.0001
+Day    6/28 | return  -1.750 | gold   19.0 | epsilon 0.956 | recent mean  -1.638 | loss 0.0000
+Day    7/28 | return  -2.150 | gold   13.0 | epsilon 0.946 | recent mean  -1.711 | loss 0.0000
+Day    8/28 | return  -2.280 | gold    1.0 | epsilon 0.938 | recent mean  -1.782 | loss 0.0000
+Day    9/28 | return  -1.970 | gold    1.0 | epsilon 0.930 | recent mean  -1.803 | loss 0.0000
+Day   10/28 | return  -2.090 | gold    1.0 | epsilon 0.922 | recent mean  -1.832 | loss 0.0001
+Day   11/28 | return  -2.940 | gold    1.0 | epsilon 0.909 | recent mean  -1.933 | loss 0.0001
+Day   12/28 | return  -1.570 | gold   17.0 | epsilon 0.904 | recent mean  -1.902 | loss 0.0002
+Day   13/28 | return  -2.250 | gold    0.0 | epsilon 0.895 | recent mean  -1.929 | loss 0.0000
+Day   14/28 | return  -2.220 | gold    0.0 | epsilon 0.887 | recent mean  -1.950 | loss 0.0000
+Day   15/28 | return  -1.940 | gold    0.0 | epsilon 0.879 | recent mean  -1.949 | loss 0.0004
+Day   16/28 | return  -1.890 | gold    1.0 | epsilon 0.872 | recent mean  -1.946 | loss 0.0000
+Day   17/28 | return  -2.330 | gold    0.0 | epsilon 0.864 | recent mean  -1.968 | loss 0.0004
+Day   18/28 | return  -2.280 | gold    1.0 | epsilon 0.854 | recent mean  -1.986 | loss 0.0000
+Day   19/28 | return  -1.220 | gold   34.0 | epsilon 0.848 | recent mean  -1.945 | loss 0.0000
+Day   20/28 | return  -1.990 | gold   17.0 | epsilon 0.840 | recent mean  -1.947 | loss 0.0000
+Day   21/28 | return  -1.460 | gold   18.0 | epsilon 0.834 | recent mean  -1.934 | loss 0.0001
+Day   22/28 | return  -1.200 | gold   60.0 | epsilon 0.827 | recent mean  -1.866 | loss 0.0001
+Day   23/28 | return  -1.880 | gold    1.0 | epsilon 0.820 | recent mean  -1.896 | loss 0.0001
+Day   24/28 | return  -2.030 | gold    9.0 | epsilon 0.812 | recent mean  -1.953 | loss 0.0000
+Day   25/28 | return  -1.390 | gold    1.0 | epsilon 0.807 | recent mean  -1.941 | loss 0.0000
+Day   26/28 | return  -1.180 | gold   71.0 | epsilon 0.801 | recent mean  -1.913 | loss 0.0004
+Day   27/28 | return  -1.730 | gold   18.0 | epsilon 0.794 | recent mean  -1.892 | loss 0.0001
+Day   28/28 | return  -2.740 | gold    0.0 | epsilon 0.783 | recent mean  -1.915 | loss 0.0001
+Evaluation over 20 days: final gold 100.0 ± 0.0
+Evaluation mean day return: -12.945 ± 9.499
+Saved DQN checkpoint to models\dqn_mlp_farm.pt

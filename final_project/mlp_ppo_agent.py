@@ -8,6 +8,7 @@ Requires numpy, gymnasium, and pytorch.
 from __future__ import annotations
 
 import argparse
+from importlib.resources import path
 import random
 from dataclasses import dataclass
 from datetime import datetime
@@ -188,7 +189,8 @@ class MLPPPOAgent:
         )
 
     def load(self, path: str | Path) -> None:
-        checkpoint = torch.load(path, map_location=self.device, weights_only=True)
+        torch.serialization.add_safe_globals([np._core.multiarray.scalar])
+        checkpoint = torch.load(path, map_location=self.device, weights_only=False)
         self.policy.load_state_dict(checkpoint["model_state_dict"])
         self.steps = int(checkpoint.get("steps", 0))
 

@@ -51,12 +51,31 @@ class FarmEnv(gym.Env):
         self.blocked[self.pos[0], self.pos[1]] = False
         self.day, self.energy, self.gold = 0, self.energy_per_day, 100
         self.rain_tonight = self.np_random.random() < self.rain_prob
+        self.starting_gold = 100
+        self.gold = self.starting_gold
+        self.plantings = 0
+        self.harvests = 0
+        self.invalid_actions = 0
         return self._obs(), self._info()
 
     def step(self, action):
         gold_before = self.gold
         valid = self._apply(int(action))
-        reward = (self.gold - gold_before) / 100.0 - (0.0 if valid else 0.01)
+        if not valid:
+            self.invalid_actions += 1
+            self._spend(1)  # invalid actions still advance the game
+        elif action == self.A_HARVEST:
+            self.harvests += 1
+        elif self.A_PLANT <= action < self.A_WATER:
+            self.plantings += 1
+        reward = (self.gold - gold_before) / 100.0
+
+        if not valid:
+            reward -= 0.01
+        elif action == self.A_HARVEST:
+            reward += 0.10  # bonus for a successful harvest
+        elif self.A_PLANT <= action < self.A_WATER:
+            reward += 0.02  # small bonus for planting
         terminated = self.day >= self.max_days
         return self._obs(), reward, terminated, False, self._info()
 
@@ -134,7 +153,15 @@ class FarmEnv(gym.Env):
         return {"grid": grid, "vec": vec}
 
     def _info(self):
-        return {"gold": self.gold, "day": self.day}
+        return {
+            "gold": self.gold,
+            "profit": self.gold - self.starting_gold,
+            "day": self.day,
+            "plantings": self.plantings,
+            "harvests": self.harvests,
+            "invalid_actions": self.invalid_actions,
+            "action_mask": self._action_mask(),
+        }
 
     def render(self):
         rows = []
@@ -158,3 +185,30 @@ class FarmEnv(gym.Env):
             rows.append(row)
         rows.append(f"day {self.day}  energy {self.energy}  gold {self.gold}")
         return "\n".join(rows)
+
+    def _action_mask(self):
+        mask = np.zeros(self.action_space.n, dtype=np.int8)
+        x, y = self.pos
+
+        # Moves are legal only when the destination is on the map and open.
+        for action, (dx, dy) in enumerate(MOVES):
+            nx, ny = x + dx, y + dy
+            mask[action] = (
+                0 <= nx < self.size
+                and 0 <= ny < self.size
+                and not self.blocked[nx, ny]
+            )
+
+        mask[self.A_TILL] = not self.tilled[x, y]
+
+        can_plant = self.tilled[x, y] and self.crop[x, y] < 0
+        for i, crop in enumerate(CROPS):
+            mask[self.A_PLANT + i] = can_plant and self.gold >= crop[2]
+
+        crop_id = int(self.crop[x, y])
+        mask[self.A_WATER] = crop_id >= 0 and not self.watered[x, y]
+        mask[self.A_HARVEST] = (
+            crop_id >= 0 and self.growth[x, y] >= CROPS[crop_id][1]
+        )
+        mask[self.A_SLEEP] = True  # Always leave at least one action available.
+        return mask
