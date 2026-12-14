@@ -2,7 +2,7 @@
 
 Put this file beside farm_env.py and the four *_agent.py files, then run:
 
-    python farm_gui.py
+    python farm_gui_claude.py
 
 It loads the checkpoints your training scripts saved (models/dqn_mlp_farm.pt,
 models/dqn_cnn_farm.pt, models/mlp_ppo_farm.pt, models/cnn_ppo_farm.pt) and plays
@@ -11,10 +11,10 @@ baseline.  Click any panel (or press 1-5) for a close-up with the agent's
 Q-values / action probabilities.  Press Esc to go back.
 
 Useful options:
-    python farm_gui.py --seed 100000            # first evaluation season seed
-    python farm_gui.py --agents cnn_dqn,cnn_ppo # only some agents
-    python farm_gui.py --models-dir path/to/models
-    python farm_gui.py --cnn-ppo some/other_checkpoint.pt
+    python farm_gui_claude.py --seed 100000            # first evaluation season seed
+    python farm_gui_claude.py --agents cnn_dqn,cnn_ppo # only some agents
+    python farm_gui_claude.py --models-dir path/to/models
+    python farm_gui_claude.py --cnn-ppo some/other_checkpoint.pt
 
 Requires: numpy, gymnasium, torch, pygame.
 """
@@ -89,11 +89,18 @@ class AgentSpec:
     color: tuple
 
 
+# SPECS = [
+#     AgentSpec("mlp_dqn", "MLP DQN", "mlp_dqn_agent", "DQNAgent", "dqn_mlp_farm.pt", "dqn", (76, 140, 220)),
+#     AgentSpec("cnn_dqn", "CNN DQN", "cnn_dqn_agent", "CNNDQNAgent", "dqn_cnn_farm.pt", "dqn", (64, 190, 180)),
+#     AgentSpec("mlp_ppo", "MLP PPO", "mlp_ppo_agent", "MLPPPOAgent", "mlp_ppo_farm.pt", "ppo", (245, 140, 40)),
+#     AgentSpec("cnn_ppo", "CNN PPO", "cnn_ppo_agent", "CNNPPOAgent", "cnn_ppo_farm.pt", "ppo", (180, 120, 200)),
+# ]
+
 SPECS = [
-    AgentSpec("mlp_dqn", "MLP DQN", "mlp_dqn_agent", "DQNAgent", "dqn_mlp_farm.pt", "dqn", (76, 140, 220)),
-    AgentSpec("cnn_dqn", "CNN DQN", "cnn_dqn_agent", "CNNDQNAgent", "dqn_cnn_farm.pt", "dqn", (64, 190, 180)),
-    AgentSpec("mlp_ppo", "MLP PPO", "mlp_ppo_agent", "MLPPPOAgent", "mlp_ppo_farm.pt", "ppo", (245, 140, 40)),
-    AgentSpec("cnn_ppo", "CNN PPO", "cnn_ppo_agent", "CNNPPOAgent", "cnn_ppo_farm.pt", "ppo", (180, 120, 200)),
+    AgentSpec("mlp_dqn", "MLP DQN", "mlp_dqn_agent", "DQNAgent", "dqn_mlp_2.pt", "dqn", (76, 140, 220)),
+    AgentSpec("cnn_dqn", "CNN DQN", "cnn_dqn_agent", "CNNDQNAgent", "dqn_cnn_2.pt", "dqn", (64, 190, 180)),
+    AgentSpec("mlp_ppo", "MLP PPO", "mlp_ppo_agent", "MLPPPOAgent", "ppo_mlp_2.pt", "ppo", (245, 140, 40)),
+    AgentSpec("cnn_ppo", "CNN PPO", "cnn_ppo_agent", "CNNPPOAgent", "ppo_cnn_2.pt", "ppo", (180, 120, 200)),
 ]
 
 
@@ -120,7 +127,7 @@ class DQNPolicy:
         return ""
 
     def act(self, obs, info):
-        return self.agent.act(obs, epsilon=0.0, action_mask=info["action_mask"])
+        return self.agent.act(obs, epsilon=0.1, action_mask=info["action_mask"])
 
     def inspect(self, obs, info):
         grid, vec = _tensors(self.agent, obs)
@@ -818,6 +825,7 @@ class App:
         self.season = 0
         self.season_done = False
         self.done_since = 0.0
+        self.pending_screenshot_season: int | None = None
         self.start_season(0)
 
     @property
@@ -838,6 +846,7 @@ class App:
         if all(r.done for r in self.runners):
             self.season_done = True
             self.done_since = self.t
+            self.pending_screenshot_season = self.season + 1
             for r in self.runners:
                 self.history[r.key].append(r.final_gold)
             return True
@@ -869,7 +878,8 @@ class App:
             if n > 0:
                 self.advance(n)
             self.accum = min(self.accum, 1.0)
-        if (self.season_done and self.auto_next and not self.paused
+        if (self.season_done and self.pending_screenshot_season is None
+                and self.auto_next and not self.paused
                 and self.t - self.done_since >= self.args.end_pause):
             self.start_season(self.season + 1)
         for r in self.runners:
@@ -948,12 +958,29 @@ class App:
             if idx < len(self.runners):
                 self.select(idx)
 
-    def screenshot(self) -> None:
+    def screenshot(self, season_number: int | None = None, *, automatic: bool = False) -> Path:
         folder = Path("screenshots")
-        folder.mkdir(exist_ok=True)
-        path = folder / f"farm_{datetime.now():%Y%m%d_%H%M%S}.png"
+        folder.mkdir(parents=True, exist_ok=True)
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+        if season_number is None:
+            filename = f"farm_{timestamp}.png"
+        else:
+            filename = f"farm_season_{season_number:03d}_results_{timestamp}.png"
+        path = folder / filename
+        previous_view = self.view
+        if automatic:
+            # Season screenshots should show the final comparison and leaderboard,
+            # even if the user was viewing one agent in solo mode.
+            self.view = "compare"
+            self.draw()
+            pygame.display.flip()
         pygame.image.save(pygame.display.get_surface(), str(path))
-        self.say(f"saved {path}")
+        self.view = previous_view
+        if automatic:
+            print(f"[farm_gui] saved season results screenshot: {path.resolve()}")
+        else:
+            self.say(f"saved {path}")
+        return path
 
     # -- drawing
     def draw(self) -> None:
@@ -1159,6 +1186,10 @@ class App:
             self.update(dt)
             self.draw()
             pygame.display.flip()
+            if self.pending_screenshot_season is not None:
+                season_number = self.pending_screenshot_season
+                self.pending_screenshot_season = None
+                self.screenshot(season_number, automatic=True)
 
 
 # --------------------------------------------------------------------------- entry point
