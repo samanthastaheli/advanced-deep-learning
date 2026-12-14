@@ -71,6 +71,7 @@ class FarmViewer:
         self.last_step_ms = 0
         self.last_action = "—"
         self.last_reward = 0.0
+        self.invalid_predictions = 0
         self.board_x = 28
         self.board_y = 112
         self.cell_size = min(60, 500 // self.env.size)
@@ -107,16 +108,29 @@ class FarmViewer:
 
     def _agent_action(self) -> int:
         if self.agent_name.endswith("dqn"):
-            return int(self.agent.act(self.obs, epsilon=0.0))
-        action, _log_prob, _value = self.agent.act(self.obs, deterministic=True)
+            return int(self.agent.act(self.obs, epsilon=0.0, action_mask=self.info["action_mask"]))
+        action, _log_prob, _value = self.agent.act(
+            self.obs, deterministic=True, action_mask=self.info["action_mask"]
+        )
         return int(action)
 
     def step_agent(self) -> None:
         if self.episode_done:
             return
-        action = self._agent_action()
+        predicted_action = self._agent_action()
+        action = predicted_action
+        action_mask = self.info["action_mask"]
+        if not 0 <= predicted_action < len(action_mask) or not action_mask[predicted_action]:
+            # Keep a stale or mismatched policy from advancing the environment
+            # with an illegal action, while making the mismatch visible.
+            self.invalid_predictions += 1
+            action = self.env.A_SLEEP
+            self.last_action = (
+                f"Invalid prediction {self._action_name(predicted_action)}; slept"
+            )
+        else:
+            self.last_action = self._action_name(action)
         self.obs, reward, terminated, truncated, self.info = self.env.step(action)
-        self.last_action = self._action_name(action)
         self.last_reward = float(reward)
         self.episode_done = bool(terminated or truncated)
         if self.episode_done:
@@ -128,6 +142,7 @@ class FarmViewer:
         self.playing = False
         self.last_action = "—"
         self.last_reward = 0.0
+        self.invalid_predictions = 0
 
     def _draw_text(self, text: str, x: int, y: int, color=COLORS["text"], font=None) -> None:
         font = font or self.font
@@ -187,6 +202,7 @@ class FarmViewer:
             ("Plantings", str(self.info.get("plantings", 0))),
             ("Harvests", str(self.info.get("harvests", 0))),
             ("Invalid actions", str(self.info.get("invalid_actions", 0))),
+            ("Invalid agent predictions", str(self.invalid_predictions)),
             ("Rain tonight", "Yes" if self.env.rain_tonight else "No"),
         ]
         for label, value in stats:
