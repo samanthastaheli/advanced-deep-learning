@@ -35,6 +35,7 @@ class Step:
     value: float
     next_value: float
     done: bool
+    action_mask: np.ndarray
 
 
 class ActorCriticMLP(nn.Module):
@@ -96,11 +97,15 @@ class MLPPPOAgent:
         self.optimizer = torch.optim.Adam(self.policy.parameters(), lr=learning_rate)
 
     def act(
-        self, observation: dict[str, np.ndarray], *, deterministic: bool = False
+        self, observation: dict[str, np.ndarray], *, deterministic: bool = False,
+        action_mask: np.ndarray | None = None,
     ) -> tuple[int, float, float]:
         grid, vec = self._observation_tensors(observation)
         with torch.no_grad():
             logits, value = self.policy(grid, vec)
+            if action_mask is not None:
+                mask = torch.as_tensor(action_mask, dtype=torch.bool, device=self.device).unsqueeze(0)
+                logits = logits.masked_fill(~mask, -1e9)
             distribution = Categorical(logits=logits)
             action = logits.argmax(dim=1) if deterministic else distribution.sample()
             log_prob = distribution.log_prob(action)
@@ -130,6 +135,7 @@ class MLPPPOAgent:
         values = torch.as_tensor([s.value for s in rollout], dtype=torch.float32, device=self.device)
         next_values = torch.as_tensor([s.next_value for s in rollout], dtype=torch.float32, device=self.device)
         dones = torch.as_tensor([s.done for s in rollout], dtype=torch.float32, device=self.device)
+        action_masks = torch.as_tensor(np.stack([s.action_mask for s in rollout]), dtype=torch.bool, device=self.device)
         
         deltas = rewards + self.gamma * next_values * (1.0 - dones) - values
         advantages = torch.zeros_like(deltas)
@@ -147,6 +153,7 @@ class MLPPPOAgent:
             for start in range(0, len(rollout), self.batch_size):
                 batch_indices = indices[start : start + self.batch_size]
                 logits, predicted_values = self.policy(grids[batch_indices], vecs[batch_indices])
+                logits = logits.masked_fill(~action_masks[batch_indices], -1e9)
                 distribution = Categorical(logits=logits)
                 new_log_probs = distribution.log_prob(actions[batch_indices])
                 entropy = distribution.entropy().mean()
@@ -213,9 +220,10 @@ def train(
 
         action_list = []
         for step_index in range(max_steps_per_episode):
-            action, log_prob, value = agent.act(observation)
+            action_mask = info["action_mask"]
+            action, log_prob, value = agent.act(observation, action_mask=action_mask)
             action_list.append(action)
-            next_observation, reward, terminated, truncated, info = env.step(action)
+            next_observation, reward, terminated, truncated, next_info = env.step(action)
             done = terminated or truncated or step_index == max_steps_per_episode - 1
             next_value = 0.0 if done else agent.estimate_value(next_observation)
             rollout.append(
@@ -228,9 +236,11 @@ def train(
                     value=value,
                     next_value=next_value,
                     done=bool(done),
+                    action_mask=np.asarray(action_mask, dtype=bool).copy(),
                 )
             )
             observation = next_observation
+            info = next_info
             episode_return += float(reward)
             final_gold = float(info.get("gold", final_gold))
             if done:
@@ -259,6 +269,7 @@ def train(
             f"gold {final_gold:6.1f} | recent mean {recent_mean:7.3f} | "
             f"policy loss {metrics['policy_loss']:.4f} | "
             f"value loss {metrics['value_loss']:.4f} | entropy {metrics['entropy']:.4f} | "
+            f"invalid {info['invalid_actions']} | plantings {info['plantings']} | harvests {info['harvests']} | "
             f"Actions: {action_counts}"
         )
         print(message)
@@ -281,7 +292,7 @@ def evaluate(
         observation, info = env.reset(seed=seed + episode)
         episode_return = 0.0
         for _ in range(max_steps_per_episode):
-            action, _, _ = agent.act(observation, deterministic=True)
+            action, _, _ = agent.act(observation, deterministic=True, action_mask=info["action_mask"])
             observation, reward, terminated, truncated, info = env.step(action)
             episode_return += float(reward)
             if terminated or truncated:
@@ -302,7 +313,7 @@ def evaluate(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--days", type=int, default=28, help="Number of training seasons/episodes")
+    parser.add_argument("--days", type=int, default=500, help="Number of training seasons/episodes")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--eval-days", type=int, default=20, help="Number of evaluation seasons")
     parser.add_argument("--save", type=Path, default=Path("models/mlp_ppo_farm.pt"))
