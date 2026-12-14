@@ -1,0 +1,37 @@
+Farm DQN training results
+Training episodes: 28
+Evaluation episodes: 20
+Seed: 0
+Device: cpu
+
+Day    1/28 | return  -0.760 | gold   10.0 | epsilon 0.996 | recent mean  -0.760 | loss n/a | invalid 0 | harvests 0
+Day    2/28 | return  -0.820 | gold    2.0 | epsilon 0.991 | recent mean  -0.790 | loss n/a | invalid 0 | harvests 0
+Day    3/28 | return  -0.870 | gold    1.0 | epsilon 0.985 | recent mean  -0.817 | loss n/a | invalid 0 | harvests 0
+Day    4/28 | return  -0.920 | gold    0.0 | epsilon 0.981 | recent mean  -0.843 | loss n/a | invalid 0 | harvests 0
+Day    5/28 | return  -0.580 | gold   14.0 | epsilon 0.976 | recent mean  -0.790 | loss n/a | invalid 0 | harvests 1
+Day    6/28 | return  -0.640 | gold   26.0 | epsilon 0.972 | recent mean  -0.765 | loss n/a | invalid 0 | harvests 0
+Day    7/28 | return  -0.760 | gold   10.0 | epsilon 0.969 | recent mean  -0.764 | loss n/a | invalid 0 | harvests 0
+Day    8/28 | return  -0.290 | gold   47.0 | epsilon 0.965 | recent mean  -0.705 | loss 0.0000 | invalid 0 | harvests 1
+Day    9/28 | return  -0.870 | gold    1.0 | epsilon 0.960 | recent mean  -0.723 | loss 0.0000 | invalid 0 | harvests 0
+Day   10/28 | return  -0.770 | gold    3.0 | epsilon 0.955 | recent mean  -0.728 | loss 0.0000 | invalid 0 | harvests 0
+Day   11/28 | return  -0.820 | gold    2.0 | epsilon 0.949 | recent mean  -0.736 | loss 0.0002 | invalid 0 | harvests 0
+Day   12/28 | return  -0.870 | gold    1.0 | epsilon 0.946 | recent mean  -0.748 | loss 0.0000 | invalid 0 | harvests 0
+Day   13/28 | return  -0.740 | gold    4.0 | epsilon 0.940 | recent mean  -0.747 | loss 0.0001 | invalid 0 | harvests 1
+Day   14/28 | return  -0.870 | gold    1.0 | epsilon 0.937 | recent mean  -0.756 | loss 0.0005 | invalid 0 | harvests 0
+Day   15/28 | return  -0.400 | gold   18.0 | epsilon 0.932 | recent mean  -0.732 | loss 0.0001 | invalid 0 | harvests 2
+Day   16/28 | return  -0.870 | gold    1.0 | epsilon 0.928 | recent mean  -0.741 | loss 0.0002 | invalid 0 | harvests 0
+Day   17/28 | return  -0.870 | gold    1.0 | epsilon 0.923 | recent mean  -0.748 | loss 0.0000 | invalid 0 | harvests 0
+Day   18/28 | return  -0.690 | gold    5.0 | epsilon 0.917 | recent mean  -0.745 | loss 0.0000 | invalid 0 | harvests 1
+Day   19/28 | return  -0.870 | gold    1.0 | epsilon 0.911 | recent mean  -0.752 | loss 0.0000 | invalid 0 | harvests 0
+Day   20/28 | return  -0.870 | gold    1.0 | epsilon 0.907 | recent mean  -0.758 | loss 0.0000 | invalid 0 | harvests 0
+Day   21/28 | return  -0.870 | gold    1.0 | epsilon 0.902 | recent mean  -0.763 | loss 0.0001 | invalid 0 | harvests 0
+Day   22/28 | return  -0.870 | gold    1.0 | epsilon 0.897 | recent mean  -0.766 | loss 0.0001 | invalid 0 | harvests 0
+Day   23/28 | return   0.080 | gold   82.0 | epsilon 0.892 | recent mean  -0.718 | loss 0.0001 | invalid 0 | harvests 1
+Day   24/28 | return  -0.870 | gold    1.0 | epsilon 0.887 | recent mean  -0.716 | loss 0.0000 | invalid 0 | harvests 0
+Day   25/28 | return  -0.650 | gold   19.0 | epsilon 0.883 | recent mean  -0.719 | loss 0.0001 | invalid 0 | harvests 0
+Day   26/28 | return  -0.870 | gold    1.0 | epsilon 0.878 | recent mean  -0.730 | loss 0.0002 | invalid 0 | harvests 0
+Day   27/28 | return  -0.690 | gold    5.0 | epsilon 0.873 | recent mean  -0.727 | loss 0.0005 | invalid 0 | harvests 1
+Day   28/28 | return  -0.420 | gold   44.0 | epsilon 0.869 | recent mean  -0.734 | loss 0.0001 | invalid 0 | harvests 0
+Evaluation over 20 days: final gold 100.0 ± 0.0
+Evaluation mean day return: 0.000 ± 0.000
+Saved DQN checkpoint to models\dqn_mlp_farm.pt

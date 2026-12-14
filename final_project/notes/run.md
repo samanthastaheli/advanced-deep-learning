@@ -14,6 +14,10 @@
 python farm_gui.py --agent mlp-ppo --checkpoint models/mlp_ppo_farm_new.pt
 ```
 
+```bash
+python farm_gui.py --agent mlp-dqn --checkpoint models/dqn_mlp_farm.pt
+```
+
 Agent options:
 1. `mlp-dqn`
 2. `mlp-ppo`

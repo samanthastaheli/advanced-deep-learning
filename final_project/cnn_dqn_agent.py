@@ -33,6 +33,8 @@ class Transition:
     next_grid: np.ndarray
     next_vec: np.ndarray
     done: bool
+    action_mask: np.ndarray
+    next_action_mask: np.ndarray
 
 
 class ReplayBuffer:
@@ -56,6 +58,7 @@ class ReplayBuffer:
             "next_grid": torch.as_tensor(np.stack([t.next_grid for t in batch]), device=device),
             "next_vec": torch.as_tensor(np.stack([t.next_vec for t in batch]), device=device),
             "done": torch.as_tensor([t.done for t in batch], dtype=torch.float32, device=device),
+            "next_action_mask": torch.as_tensor(np.stack([t.next_action_mask for t in batch]), dtype=torch.bool, device=device),
         }
 
     def __len__(self) -> int:
@@ -124,13 +127,20 @@ class CNNDQNAgent:
         self.optimizer = torch.optim.Adam(self.online.parameters(), lr=learning_rate)
         self.replay = ReplayBuffer(replay_capacity, seed)
 
-    def act(self, observation: dict[str, np.ndarray], epsilon: float = 0.0) -> int:
+    def act(self, observation: dict[str, np.ndarray], epsilon: float = 0.0,
+            action_mask: np.ndarray | None = None) -> int:
+        mask = np.ones(self.n_actions, dtype=bool) if action_mask is None else np.asarray(action_mask, dtype=bool)
+        valid_actions = np.flatnonzero(mask)
+        if len(valid_actions) == 0:
+            raise ValueError("action_mask must allow at least one action")
         if self.rng.random() < epsilon:
-            return int(self.rng.integers(self.n_actions))
+            return int(self.rng.choice(valid_actions))
         grid = torch.as_tensor(observation["grid"], dtype=torch.float32, device=self.device).unsqueeze(0)
         vec = torch.as_tensor(observation["vec"], dtype=torch.float32, device=self.device).unsqueeze(0)
         with torch.no_grad():
-            return int(self.online(grid, vec).argmax(dim=1).item())
+            q_values = self.online(grid, vec).squeeze(0)
+            q_values[~torch.as_tensor(mask, dtype=torch.bool, device=self.device)] = -torch.inf
+            return int(q_values.argmax().item())
 
     def remember(
         self,
@@ -139,6 +149,8 @@ class CNNDQNAgent:
         reward: float,
         next_observation: dict[str, np.ndarray],
         done: bool,
+        action_mask: np.ndarray | None = None,
+        next_action_mask: np.ndarray | None = None,
     ) -> None:
         self.replay.add(
             Transition(
@@ -149,6 +161,8 @@ class CNNDQNAgent:
                 next_grid=np.asarray(next_observation["grid"], dtype=np.float32).copy(),
                 next_vec=np.asarray(next_observation["vec"], dtype=np.float32).copy(),
                 done=bool(done),
+                action_mask=(np.ones(self.n_actions, dtype=bool) if action_mask is None else np.asarray(action_mask, dtype=bool).copy()),
+                next_action_mask=(np.ones(self.n_actions, dtype=bool) if next_action_mask is None else np.asarray(next_action_mask, dtype=bool).copy()),
             )
         )
 
@@ -165,7 +179,9 @@ class CNNDQNAgent:
         chosen_q = q_values.gather(1, batch["action"].unsqueeze(1)).squeeze(1)
 
         with torch.no_grad():
-            next_q = self.target(batch["next_grid"], batch["next_vec"]).max(dim=1).values
+            next_q_values = self.target(batch["next_grid"], batch["next_vec"])
+            next_q_values = next_q_values.masked_fill(~batch["next_action_mask"], -torch.inf)
+            next_q = next_q_values.max(dim=1).values
             target_q = batch["reward"] + self.gamma * (1.0 - batch["done"]) * next_q
 
         loss = F.smooth_l1_loss(chosen_q, target_q)
@@ -224,13 +240,16 @@ def train(
 
         for step_index in range(max_steps_per_day):
             epsilon = epsilon_by_step(global_step, epsilon_start, epsilon_end, epsilon_decay_steps)
-            action = agent.act(observation, epsilon)
-            next_observation, reward, terminated, truncated, info = env.step(action)
+            action_mask = info["action_mask"]
+            action = agent.act(observation, epsilon, action_mask)
+            next_observation, reward, terminated, truncated, next_info = env.step(action)
             # Treat the defensive step cap as an day boundary too.
             done = terminated or truncated or step_index == max_steps_per_day - 1
-            agent.remember(observation, action, reward, next_observation, done)
+            agent.remember(observation, action, reward, next_observation, done,
+                           action_mask, next_info["action_mask"])
             loss = agent.learn()
             observation = next_observation
+            info = next_info
             day_return += float(reward)
             global_step += 1
             final_gold = info.get("gold", final_gold)
@@ -247,7 +266,8 @@ def train(
         message = (
             f"Day {day + 1:4d}/{days} | "
             f"return {day_return:7.3f} | gold {final_gold:6.1f} | "
-            f"epsilon {epsilon:.3f} | recent mean {recent:7.3f} | loss {loss_text}"
+            f"epsilon {epsilon:.3f} | recent mean {recent:7.3f} | loss {loss_text} | "
+            f"invalid {info['invalid_actions']} | harvests {info['harvests']}"
         )
         print(message)
         if log_file is not None:
@@ -269,7 +289,7 @@ def evaluate(
         observation, info = env.reset(seed=seed + day)
         day_return = 0.0
         for _ in range(max_steps_per_day):
-            action = agent.act(observation, epsilon=0.0)
+            action = agent.act(observation, epsilon=0.0, action_mask=info["action_mask"])
             observation, reward, terminated, truncated, info = env.step(action)
             day_return += float(reward)
             if terminated or truncated:
@@ -289,7 +309,7 @@ def evaluate(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--days", type=int, default=28)
+    parser.add_argument("--days", type=int, default=500, help="Number of training seasons/episodes")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--eval-days", type=int, default=20)
     parser.add_argument("--save", type=Path, default=Path("models/dqn_cnn_farm.pt"))
