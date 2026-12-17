@@ -1,0 +1,22 @@
+Farm CNN-DQN training results
+Training episodes: 1000
+Evaluation episodes: 20
+Seed: 0
+Device: cpu
+
+Day    1/1000 | return  -0.900 | gold   10.0 | epsilon 0.996 | recent mean  -0.900 | loss n/a | invalid 0 | harvests 0
+Day    2/1000 | return  -0.980 | gold    2.0 | epsilon 0.991 | recent mean  -0.940 | loss n/a | invalid 0 | harvests 0
+Day    3/1000 | return  -0.990 | gold    1.0 | epsilon 0.985 | recent mean  -0.957 | loss n/a | invalid 0 | harvests 0
+Day    4/1000 | return  -0.340 | gold   66.0 | epsilon 0.981 | recent mean  -0.802 | loss n/a | invalid 0 | harvests 4
+Day    5/1000 | return  -0.980 | gold    2.0 | epsilon 0.976 | recent mean  -0.838 | loss n/a | invalid 0 | harvests 0
+Day    6/1000 | return  -0.990 | gold    1.0 | epsilon 0.972 | recent mean  -0.863 | loss n/a | invalid 0 | harvests 0
+Day    7/1000 | return  -0.740 | gold   26.0 | epsilon 0.969 | recent mean  -0.846 | loss n/a | invalid 0 | harvests 0
+Day    8/1000 | return  -0.660 | gold   34.0 | epsilon 0.965 | recent mean  -0.823 | loss 0.0035 | invalid 0 | harvests 2
+Day    9/1000 | return  -1.000 | gold    0.0 | epsilon 0.960 | recent mean  -0.842 | loss 0.0002 | invalid 0 | harvests 0
+Day   10/1000 | return  -0.860 | gold   14.0 | epsilon 0.956 | recent mean  -0.844 | loss 0.0002 | invalid 0 | harvests 1
+Day   11/1000 | return  -0.990 | gold    1.0 | epsilon 0.951 | recent mean  -0.857 | loss 0.0000 | invalid 0 | harvests 0
+Day   12/1000 | return  -0.980 | gold    2.0 | epsilon 0.946 | recent mean  -0.868 | loss 0.0003 | invalid 0 | harvests 0
+Day   13/1000 | return  -0.190 | gold   81.0 | epsilon 0.940 | recent mean  -0.815 | loss 0.0000 | invalid 0 | harvests 1
+Day   14/1000 | return  -0.990 | gold    1.0 | epsilon 0.936 | recent mean  -0.828 | loss 0.0001 | invalid 0 | harvests 0
+Day   15/1000 | return  -0.980 | gold    2.0 | epsilon 0.932 | recent mean  -0.838 | loss 0.0002 | invalid 0 | harvests 0
+Day   16/1000 | return  -0.790 | gold   21.0 | epsilon 0.927 | recent mean  -0.835 | loss 0.0000 | invalid 0 | harvests 1

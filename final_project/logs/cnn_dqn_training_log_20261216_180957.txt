@@ -1,0 +1,6 @@
+Farm CNN-DQN training results
+Training episodes: 1000
+Evaluation episodes: 20
+Seed: 0
+Device: cpu
+

@@ -179,9 +179,17 @@ class CNNDQNAgent:
         chosen_q = q_values.gather(1, batch["action"].unsqueeze(1)).squeeze(1)
 
         with torch.no_grad():
-            next_q_values = self.target(batch["next_grid"], batch["next_vec"])
-            next_q_values = next_q_values.masked_fill(~batch["next_action_mask"], -torch.inf)
-            next_q = next_q_values.max(dim=1).values
+            # Online network chooses the best legal next action.
+            next_online_q = self.online(batch["next_grid"], batch["next_vec"])
+            next_online_q = next_online_q.masked_fill(
+                ~batch["next_action_mask"], -torch.inf
+            )
+            next_actions = next_online_q.argmax(dim=1, keepdim=True)
+
+            # Target network evaluates that action.
+            next_target_q = self.target(batch["next_grid"], batch["next_vec"])
+            next_q = next_target_q.gather(1, next_actions).squeeze(1)
+
             target_q = batch["reward"] + self.gamma * (1.0 - batch["done"]) * next_q
 
         loss = F.smooth_l1_loss(chosen_q, target_q)
@@ -234,15 +242,15 @@ def train(
     day_returns: list[float] = []
     global_step = 0
     for day in range(days):
-        #  add curriculum learning: gradually increase the difficulty of the environment over time
-        progress = day / max(days - 1, 1)
+        # #  add curriculum learning: gradually increase the difficulty of the environment over time
+        # progress = day / max(days - 1, 1)
 
-        if progress < 1 / 3:
-            env.obstacle_prob = 0.0   # first third: no obstacles
-        elif progress < 2 / 3:
-            env.obstacle_prob = 0.05  # second third: fewer obstacles
-        else:
-            env.obstacle_prob = 0.10  # final third: full difficulty
+        # if progress < 1 / 3:
+        #     env.obstacle_prob = 0.0   # first third: no obstacles
+        # elif progress < 2 / 3:
+        #     env.obstacle_prob = 0.05  # second third: fewer obstacles
+        # else:
+        #     env.obstacle_prob = 0.10  # final third: full difficulty
 
         observation, info = env.reset(seed=seed + day)
         observation, info = env.reset(seed=seed + day)
