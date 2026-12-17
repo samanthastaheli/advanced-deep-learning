@@ -1212,7 +1212,16 @@ def parse_args(argv=None):
                    help="PPO agents sample actions (as in training) instead of acting greedily")
     p.add_argument("--width", type=int, default=1400)
     p.add_argument("--height", type=int, default=860)
-    return p.parse_args(argv)
+    p.add_argument(
+        "--seasons",
+        type=int,
+        default=12,
+        help="number of seasons to run (12 seasons is 3 years)",
+    )
+    args = p.parse_args(argv)
+    if args.seasons < 1:
+        p.error("--seasons must be at least 1")
+    return args
 
 
 def main() -> None:
