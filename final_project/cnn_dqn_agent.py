@@ -66,29 +66,40 @@ class ReplayBuffer:
 
 
 class CNNQNetwork(nn.Module):
-    """Use convolutions for the farm grid and dense layers for state/action values."""
-
-    def __init__(self, grid_shape: tuple[int, ...], vec_size: int, n_actions: int):
+    def __init__(self, grid_shape, vec_size, n_actions):
         super().__init__()
         channels, height, width = grid_shape
+
         self.conv = nn.Sequential(
             nn.Conv2d(channels, 32, kernel_size=3, padding=1),
             nn.ReLU(),
             nn.Conv2d(32, 32, kernel_size=3, padding=1),
             nn.ReLU(),
         )
-        conv_output_size = 32 * height * width
-        self.head = nn.Sequential(
-            nn.Linear(conv_output_size + vec_size, 256),
+
+        conv_size = 32 * height * width
+        self.shared = nn.Sequential(
+            nn.Linear(conv_size + vec_size, 256),
             nn.ReLU(),
-            nn.Linear(256, 256),
+        )
+        self.value = nn.Sequential(
+            nn.Linear(256, 128),
             nn.ReLU(),
-            nn.Linear(256, n_actions),
+            nn.Linear(128, 1),
+        )
+        self.advantage = nn.Sequential(
+            nn.Linear(256, 128),
+            nn.ReLU(),
+            nn.Linear(128, n_actions),
         )
 
-    def forward(self, grid: torch.Tensor, vec: torch.Tensor) -> torch.Tensor:
-        grid_features = self.conv(grid).flatten(start_dim=1)
-        return self.head(torch.cat((grid_features, vec), dim=1))
+    def forward(self, grid, vec):
+        spatial = self.conv(grid).flatten(start_dim=1)
+        features = self.shared(torch.cat((spatial, vec), dim=1))
+
+        value = self.value(features)
+        advantage = self.advantage(features)
+        return value + advantage - advantage.mean(dim=1, keepdim=True)
 
 
 class CNNDQNAgent:
