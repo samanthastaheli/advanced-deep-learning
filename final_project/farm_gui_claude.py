@@ -98,8 +98,8 @@ class AgentSpec:
 
 SPECS = [
     AgentSpec("mlp_dqn", "MLP DQN", "mlp_dqn_agent", "DQNAgent", "dqn_mlp_2.pt", "dqn", (76, 140, 220)),
-    AgentSpec("cnn_dqn", "CNN DQN", "cnn_dqn_agent", "CNNDQNAgent", "dqn_cnn_2.pt", "dqn", (64, 190, 180)),
-    AgentSpec("mlp_ppo", "MLP PPO", "mlp_ppo_agent", "MLPPPOAgent", "ppo_mlp_2.pt", "ppo", (245, 140, 40)),
+    AgentSpec("cnn_dqn", "CNN DQN", "cnn_dqn_agent", "CNNDQNAgent", "dqn_cnn_3.pt", "dqn", (64, 190, 180)),
+    AgentSpec("mlp_ppo", "MLP PPO", "mlp_ppo_agent", "MLPPPOAgent", "ppo_mlp_3.pt", "ppo", (245, 140, 40)),
     AgentSpec("cnn_ppo", "CNN PPO", "cnn_ppo_agent", "CNNPPOAgent", "ppo_cnn_2.pt", "ppo", (180, 120, 200)),
 ]
 

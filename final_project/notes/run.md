@@ -17,6 +17,10 @@ python .\mlp_ppo_agent.py --days 500 --seed 0 --save .\models\ppo_mlp_2.pt
 python .\cnn_ppo_agent.py --days 500 --seed 0 --save .\models\ppo_cnn_2.pt
 ```
 
+```bash
+python .\mlp_ppo_agent.py --days 500 --eval-days 100 --seed 0 --save .\models\ppo_mlp_3.pt
+python .\cnn_ppo_agent.py --days 500 --eval-days 50 --seed 0 --save .\models\ppo_cnn_3.pt
+```
 ### Farm GUI
 
 ```bash
@@ -32,3 +36,9 @@ Agent options:
 2. `mlp-ppo`
 3. `cnn-dqn`
 4. `cnn-ppo`
+
+### Farm GUI Claude
+
+```bash
+python farm_gui_claude.py
+```

@@ -234,6 +234,17 @@ def train(
     day_returns: list[float] = []
     global_step = 0
     for day in range(days):
+        #  add curriculum learning: gradually increase the difficulty of the environment over time
+        progress = day / max(days - 1, 1)
+
+        if progress < 1 / 3:
+            env.obstacle_prob = 0.0   # first third: no obstacles
+        elif progress < 2 / 3:
+            env.obstacle_prob = 0.05  # second third: fewer obstacles
+        else:
+            env.obstacle_prob = 0.10  # final third: full difficulty
+
+        observation, info = env.reset(seed=seed + day)
         observation, info = env.reset(seed=seed + day)
         day_return = 0.0
         final_gold = info.get("gold", float("nan"))
